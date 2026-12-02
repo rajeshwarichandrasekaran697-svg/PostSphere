@@ -1,0 +1,127 @@
+.notification-wrapper {
+  position: relative;
+}
+
+.notification-bell {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border: none;
+  border-radius: 14px;
+  background: #f3e8ff;
+  color: #7c3aed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.notification-bell:hover {
+  background: #e9d5ff;
+  transform: translateY(-2px);
+}
+
+.bell-symbol {
+  font-size: 21px;
+  filter: grayscale(1);
+}
+
+.notification-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 20px;
+  background: #ef4444;
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid white;
+}
+
+.notification-dropdown {
+  position: absolute;
+  top: 58px;
+  right: 0;
+  width: 330px;
+  max-height: 400px;
+  overflow-y: auto;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+  z-index: 1000;
+}
+
+.notification-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  border-bottom: 1px solid #eee;
+}
+
+.notification-header h3 {
+  margin: 0;
+  color: #28213f;
+  font-size: 17px;
+}
+
+.notification-header span {
+  color: #7c3aed;
+  font-size: 12px;
+}
+
+.no-notifications {
+  text-align: center;
+  padding: 25px 10px;
+  color: #888;
+}
+
+.notification-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid #f1f1f1;
+  cursor: pointer;
+}
+
+.notification-item:hover {
+  background: #faf5ff;
+}
+
+.notification-item.unread {
+  background: #f5f0ff;
+}
+
+.notification-message strong {
+  color: #28213f;
+  font-size: 14px;
+}
+
+.notification-message p {
+  margin: 4px 0 0;
+  color: #666;
+  font-size: 13px;
+}
+
+.unread-dot {
+  min-width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #7c3aed;
+}
+
+@media (max-width: 480px) {
+  .notification-dropdown {
+    width: 290px;
+    right: -10px;
+  }
+}

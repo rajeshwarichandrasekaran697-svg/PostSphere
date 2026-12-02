@@ -1,0 +1,430 @@
+.instagram-post {
+  width: 100%;
+  max-width: 550px;
+  margin: 0 auto 30px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.post-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px;
+}
+
+.post-author {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.post-author-avatar {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  border: 2px solid #9333ea;
+  border-radius: 50%;
+  background: #ede9fe;
+  color: #6d28d9;
+  font-weight: bold;
+}
+
+.post-author-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.post-author h4 {
+  margin: 0 0 4px;
+  color: #262626;
+  font-size: 14px;
+}
+
+.post-author small {
+  color: #8e8e8e;
+  font-size: 11px;
+}
+
+.post-more {
+  border: none;
+  background: transparent;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.instagram-post-image {
+  width: 100%;
+  background: #f3f4f6;
+}
+
+.instagram-post-image img {
+  display: block;
+  width: 100%;
+  max-height: 600px;
+  object-fit: contain;
+}
+
+.post-actions {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 14px 5px;
+}
+
+.post-action-left {
+  display: flex;
+  gap: 15px;
+}
+
+.post-icon {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #262626;
+  font-size: 27px;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.post-icon:hover {
+  transform: scale(1.12);
+}
+
+.post-icon.liked {
+  color: #ed4956;
+}
+
+.instagram-post-details {
+  padding: 4px 14px 15px;
+}
+
+.post-like-count {
+  margin: 3px 0 10px;
+  color: #262626;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.post-caption {
+  margin: 0 0 10px;
+  color: #262626;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.post-caption strong {
+  margin-right: 5px;
+}
+
+.post-date {
+  color: #8e8e8e;
+  font-size: 10px;
+}
+
+.post-owner-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.post-owner-actions button {
+  border: none;
+  padding: 7px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  background: #f1edff;
+  color: #6d28d9;
+}
+
+.post-owner-actions button:last-child {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.post-owner-actions button:hover {
+  opacity: 0.8;
+}
+
+.post-comments-section {
+  padding: 15px;
+  border-top: 1px solid #eee;
+}
+
+.post-comments-section h4 {
+  margin-bottom: 12px;
+  font-size: 15px;
+}
+
+.no-comments {
+  color: #888;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.post-comments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 250px;
+  overflow-y: auto;
+  margin-bottom: 15px;
+}
+
+.post-comment {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.comment-content {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.comment-content strong {
+  font-size: 13px;
+}
+
+.comment-content p {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+.delete-comment-btn {
+  border: none;
+  background: none;
+  color: #e63946;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.add-comment-form {
+  display: flex;
+  gap: 10px;
+  border-top: 1px solid #eee;
+  padding-top: 12px;
+}
+
+.add-comment-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 20px;
+  outline: none;
+}
+
+.add-comment-form button {
+  border: none;
+  background: #1877f2;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+.add-comment-form button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.post-icon img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  display: block;
+}
+
+.post-icon {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 4px;
+}
+
+@media (max-width: 600px) {
+  .instagram-post {
+    border-radius: 8px;
+  }
+
+  .instagram-post-image img {
+    max-height: 480px;
+  }
+}
+
+/* ================================
+   POST CARD RESPONSIVE DESIGN
+================================ */
+
+/* Tablet */
+@media (max-width: 768px) {
+  .instagram-post {
+    width: 100%;
+    max-width: 550px;
+    margin: 0 auto 22px;
+  }
+
+  .instagram-post-image img {
+    max-height: 500px;
+  }
+
+  .post-header {
+    padding: 12px;
+  }
+
+  .post-actions {
+    padding: 10px 12px 5px;
+  }
+
+  .post-action-left {
+    gap: 18px;
+  }
+
+  .post-icon {
+    min-width: 36px;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .post-icon img {
+    width: 25px;
+    height: 25px;
+  }
+
+  .post-comments-section {
+    padding: 13px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .instagram-post {
+    width: 100%;
+    margin-bottom: 18px;
+    border-radius: 9px;
+  }
+
+  .post-header {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .post-author {
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .post-author-avatar {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+  }
+
+  .post-author h4 {
+    font-size: 13px;
+  }
+
+  .post-owner-actions {
+    gap: 5px;
+  }
+
+  .post-owner-actions button {
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+
+  .instagram-post-image img {
+    max-height: 420px;
+  }
+
+  .post-actions {
+    padding: 8px 10px 4px;
+  }
+
+  .post-action-left {
+    gap: 12px;
+  }
+
+  .post-icon {
+    min-width: 36px;
+    min-height: 36px;
+    font-size: 23px;
+  }
+
+  .post-icon img {
+    width: 24px;
+    height: 24px;
+  }
+
+  .instagram-post-details {
+    padding: 4px 11px 13px;
+  }
+
+  .post-caption {
+    font-size: 13px;
+  }
+
+  .post-comments-section {
+    padding: 12px;
+  }
+
+  .add-comment-form {
+    gap: 7px;
+  }
+
+  .add-comment-form input {
+    font-size: 13px;
+  }
+
+  .add-comment-form button {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+}
+
+/* Extra Small Mobile */
+@media (max-width: 360px) {
+  .post-owner-actions button {
+    padding: 5px 6px;
+    font-size: 10px;
+  }
+
+  .post-action-left {
+    gap: 7px;
+  }
+
+  .instagram-post-image img {
+    max-height: 350px;
+  }
+
+  .post-author-avatar {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+/* Touch devices */
+@media (hover: none) {
+  .post-icon:hover {
+    transform: none;
+  }
+
+  .post-card:hover {
+    transform: none;
+  }
+}
