@@ -2,12 +2,12 @@ import axios from "axios";
 import { setCredentials, logout } from "../features/auth/authSlice";
 import store from "../app/store";
 const API = axios.create({
-  baseURL: "http://localhost:3002/api",
+  baseURL: import.meta.env.VITE_API_URL,
   withCredentials: true,
 });
 
 const refreshAPI = axios.create({
-  baseURL: "http://localhost:3002/api",
+  baseURL: import.meta.env.VITE_API_URL,
   withCredentials: true,
 });
 
