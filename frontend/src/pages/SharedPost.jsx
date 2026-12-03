@@ -1,20 +1,39 @@
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import API from "../services/api";
 import "./SharedPost.css";
 
 function SharedPost() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const [post, setPost] = useState(null);
+  const [comments, setComments] = useState([]);
+  const [showComments, setShowComments] = useState(false);
+  const [commentsLoading, setCommentsLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const fetchComments = async () => {
+    try {
+      setCommentsLoading(true);
+
+      const response = await API.get(`/posts/${id}/comments`);
+      setComments(response.data.comments || []);
+    } catch (error) {
+      console.error("Get comments error:", error);
+    } finally {
+      setCommentsLoading(false);
+    }
+  };
 
   useEffect(() => {
     const fetchPost = async () => {
       try {
         setLoading(true);
+        setError("");
+
         const response = await API.get(`/posts/${id}`);
         setPost(response.data.post);
       } catch (err) {
@@ -26,6 +45,13 @@ function SharedPost() {
 
     fetchPost();
   }, [id]);
+
+  useEffect(() => {
+    if (!loading && searchParams.get("comments") === "true") {
+      setShowComments(true);
+      fetchComments();
+    }
+  }, [loading, id, searchParams]);
 
   if (loading) return <h3 className="shared-loading">Loading post...</h3>;
 
@@ -79,6 +105,41 @@ function SharedPost() {
           <span>{post.likes?.length || 0} likes</span>
           <span>{post.comments?.length || 0} comments</span>
         </div>
+
+        <button
+          className="shared-back"
+          onClick={() => {
+            const nextState = !showComments;
+            setShowComments(nextState);
+
+            if (nextState) fetchComments();
+          }}
+        >
+          {showComments ? "Hide Comments" : "View Comments"}
+        </button>
+
+        {showComments && (
+          <div className="post-comments-section">
+            <h4>Comments</h4>
+
+            {commentsLoading ? (
+              <p>Loading comments...</p>
+            ) : comments.length === 0 ? (
+              <p className="no-comments">No comments yet.</p>
+            ) : (
+              <div className="post-comments-list">
+                {comments.map((comment) => (
+                  <div className="post-comment" key={comment._id}>
+                    <div className="comment-content">
+                      <strong>{comment.userId?.name || "User"}</strong>
+                      <p>{comment.text}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </article>
     </div>
   );

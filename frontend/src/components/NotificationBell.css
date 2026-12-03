@@ -119,6 +119,25 @@
   background: #7c3aed;
 }
 
+.clear-notifications-btn {
+  width: 100%;
+  padding: 10px;
+  border: none;
+  background: #f5f0ff;
+  color: #7138c8;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.clear-notifications-btn:hover {
+  background: #eadfff;
+}
+
+.clear-notifications-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 @media (max-width: 480px) {
   .notification-dropdown {
     width: 290px;

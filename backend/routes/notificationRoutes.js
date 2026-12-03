@@ -5,6 +5,7 @@ import {
   getUnreadCount,
   markAsRead,
   markAllAsRead,
+  deleteOtherNotifications,
 } from "../controllers/notificationController.js";
 
 import authMiddleware from "../middleware/authMiddleware.js";
@@ -22,5 +23,7 @@ router.patch("/read-all", authMiddleware, markAllAsRead);
 
 // Mark single notification as read
 router.patch("/:id/read", authMiddleware, markAsRead);
+
+router.delete("/except/:senderId", authMiddleware, deleteOtherNotifications);
 
 export default router;

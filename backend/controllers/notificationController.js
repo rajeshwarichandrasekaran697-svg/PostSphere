@@ -118,3 +118,29 @@ export const markAllAsRead = async (req, res) => {
     });
   }
 };
+
+// DELETE ALL NOTIFICATIONS EXCEPT SELECTED SENDER
+export const deleteOtherNotifications = async (req, res) => {
+  try {
+    const userId = req.user.userId;
+    const { senderId } = req.params;
+
+    const result = await Notification.deleteMany({
+      userId,
+      senderId: { $ne: senderId },
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Other notifications deleted successfully",
+      deletedCount: result.deletedCount,
+    });
+  } catch (error) {
+    console.error("Delete Notifications Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to delete notifications",
+    });
+  }
+};

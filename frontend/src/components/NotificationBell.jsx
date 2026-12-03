@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import API from "../services/api";
 import "./NotificationBell.css";
 
 function NotificationBell() {
+  const navigate = useNavigate();
+
   const [unreadCount, setUnreadCount] = useState(0);
   const [showNotifications, setShowNotifications] = useState(false);
   const [notifications, setNotifications] = useState([]);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   const fetchUnreadCount = async () => {
     try {
@@ -52,11 +56,80 @@ function NotificationBell() {
         ),
       );
 
-      fetchUnreadCount();
+      await fetchUnreadCount();
     } catch (error) {
       console.error("Unable to mark notification as read", error);
     }
   };
+
+  // Notification message
+  const getNotificationMessage = (item) => {
+    switch (item.type) {
+      case "LIKE":
+        return "liked your post";
+
+      case "COMMENT":
+        return "commented on your post";
+
+      case "POST_CREATED":
+        return "created a new post";
+
+      default:
+        return item.message;
+    }
+  };
+
+  // Notification click
+  const handleNotificationClick = async (item) => {
+    if (!item.isRead) {
+      await handleMarkAsRead(item._id);
+    }
+
+    setShowNotifications(false);
+
+    if (item.postId?._id) {
+      const commentsUrl = item.type === "COMMENT" ? "?comments=true" : "";
+
+      navigate(`/post/${item.postId._id}${commentsUrl}`);
+    }
+  };
+
+  // Keep Alan notifications and delete others
+  const handleKeepAlanOnly = async () => {
+    const alanNotification = notifications.find(
+      (item) => item.senderId?.name === "Alan",
+    );
+
+    const alanId = alanNotification?.senderId?._id;
+
+    if (!alanId || deleteLoading) return;
+
+    const confirmed = window.confirm(
+      "Delete all notifications except Alan's notifications?",
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setDeleteLoading(true);
+
+      await API.delete(`/notifications/except/${alanId}`);
+
+      await fetchNotifications();
+      await fetchUnreadCount();
+    } catch (error) {
+      console.error(
+        "Unable to delete other notifications",
+        error.response?.data || error.message,
+      );
+    } finally {
+      setDeleteLoading(false);
+    }
+  };
+
+  const hasOtherSenders = notifications.some(
+    (item) => item.senderId?.name !== "Alan",
+  );
 
   return (
     <div className="notification-wrapper">
@@ -66,7 +139,6 @@ function NotificationBell() {
         aria-label="Notifications"
       >
         <span className="bell-icon"></span>
-
         <span className="bell-symbol">🔔</span>
 
         {unreadCount > 0 && (
@@ -83,6 +155,16 @@ function NotificationBell() {
             <span>{unreadCount} unread</span>
           </div>
 
+          {hasOtherSenders && (
+            <button
+              className="clear-notifications-btn"
+              onClick={handleKeepAlanOnly}
+              disabled={deleteLoading}
+            >
+              {deleteLoading ? "Deleting..." : "Keep Alan Only"}
+            </button>
+          )}
+
           {notifications.length === 0 ? (
             <p className="no-notifications">No notifications yet</p>
           ) : (
@@ -93,11 +175,23 @@ function NotificationBell() {
                   className={`notification-item ${
                     !item.isRead ? "unread" : ""
                   }`}
-                  onClick={() => handleMarkAsRead(item._id)}
+                  onClick={() => handleNotificationClick(item)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      handleNotificationClick(item);
+                    }
+                  }}
                 >
                   <div className="notification-message">
                     <strong>{item.senderId?.name || "PostSphere"}</strong>
-                    <p>{item.message}</p>
+
+                    <p>{getNotificationMessage(item)}</p>
+
+                    {item.postId?.caption && (
+                      <small>{item.postId.caption}</small>
+                    )}
                   </div>
 
                   {!item.isRead && <span className="unread-dot"></span>}
