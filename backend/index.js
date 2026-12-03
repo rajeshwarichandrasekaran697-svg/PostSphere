@@ -33,8 +33,6 @@ app.use("/api/auth", authLimiter, authRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/users", userRoutes);
 console.log("USER ROUTES MOUNTED");
-app.use("/api/posts", postRoutes);
-app.use("/api/admin", adminRoutes);
 app.use("/api/notifications", notficationRoutes);
 app.use(errorMiddleware);
 
