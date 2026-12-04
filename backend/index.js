@@ -1,5 +1,5 @@
 import express from "express";
-import dotenv from "dotenv";
+import "dotenv/config";
 import connectDB from "./config/db.js";
 import cookieParser from "cookie-parser";
 import cors from "cors";
@@ -11,7 +11,6 @@ import helmet from "helmet";
 import errorMiddleware from "./middleware/errorMiddleware.js";
 import { apiLimiter, authLimiter } from "./middleware/rateLimiter.js";
 import notficationRoutes from "./routes/notificationRoutes.js";
-dotenv.config();
 
 const app = express();
 app.use(helmet());
