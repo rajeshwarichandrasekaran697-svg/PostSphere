@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import "./Sidebar.css";
+import "./SideBar.css";
 
 function Sidebar({ onCreatePost, onLogout }) {
   const navigate = useNavigate();
