@@ -19,6 +19,9 @@ function UserDashboard() {
 
   const [posts, setPosts] = useState([]);
   const [activeTab, setActiveTab] = useState("all");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [sortBy, setSortBy] = useState("latest");
+  const [dateFilter, setDateFilter] = useState("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -59,7 +62,61 @@ function UserDashboard() {
     return postUserId === currentUserId;
   });
 
-  const displayedPosts = activeTab === "my" ? myPosts : posts;
+  const filteredPosts = (activeTab === "my" ? myPosts : posts).filter(
+    (post) => {
+      // Search by caption or username
+      const username =
+        post.userId?.name || post.user?.name || post.username || "";
+
+      const searchText = searchTerm.toLowerCase();
+
+      const matchesSearch =
+        post.caption?.toLowerCase().includes(searchText) ||
+        username.toLowerCase().includes(searchText);
+
+      // Date filter
+      const postDate = new Date(post.createdAt);
+      const now = new Date();
+
+      let matchesDate = true;
+
+      if (dateFilter === "today") {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        matchesDate = postDate >= today;
+      } else if (dateFilter === "week") {
+        const weekStart = new Date();
+        weekStart.setDate(weekStart.getDate() - 7);
+        weekStart.setHours(0, 0, 0, 0);
+
+        matchesDate = postDate >= weekStart && postDate <= now;
+      } else if (dateFilter === "month") {
+        const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+
+        matchesDate = postDate >= monthStart && postDate <= now;
+      }
+
+      return matchesSearch && matchesDate;
+    },
+  );
+
+  // Sort posts
+  const displayedPosts = [...filteredPosts].sort((a, b) => {
+    if (sortBy === "latest") {
+      return new Date(b.createdAt) - new Date(a.createdAt);
+    }
+
+    if (sortBy === "oldest") {
+      return new Date(a.createdAt) - new Date(b.createdAt);
+    }
+
+    if (sortBy === "mostLiked") {
+      return (b.likes?.length || 0) - (a.likes?.length || 0);
+    }
+
+    return 0;
+  });
 
   // Edit own post
   const handleEditPost = async (post) => {
@@ -300,6 +357,45 @@ function UserDashboard() {
             <span>{displayedPosts.length} Posts</span>
           </div>
 
+          {/* Post Filters */}
+          <div className="post-filters">
+            <input
+              type="text"
+              placeholder="Search posts or username..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="post-search-input"
+            />
+
+            <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+              <option value="latest">Latest</option>
+              <option value="oldest">Oldest</option>
+              <option value="mostLiked">Most Liked</option>
+            </select>
+
+            <select
+              value={dateFilter}
+              onChange={(e) => setDateFilter(e.target.value)}
+            >
+              <option value="all">All Dates</option>
+              <option value="today">Today</option>
+              <option value="week">This Week</option>
+              <option value="month">This Month</option>
+            </select>
+
+            <button
+              className="reset-filter-btn"
+              onClick={() => {
+                setSearchTerm("");
+                setSortBy("latest");
+                setDateFilter("all");
+                setActiveTab("all");
+              }}
+            >
+              Reset
+            </button>
+          </div>
+
           {loading && <p className="dashboard-message">Loading posts...</p>}
 
           {error && <p className="dashboard-error">{error}</p>}
@@ -307,9 +403,11 @@ function UserDashboard() {
             <div className="empty-posts">
               <h3>No Posts Yet</h3>
               <p>
-                {activeTab === "my"
-                  ? "You haven't created any posts yet."
-                  : "Be the first person to share something!"}
+                {searchTerm || dateFilter !== "all"
+                  ? "No matching posts found."
+                  : activeTab === "my"
+                    ? "You haven't created any posts yet."
+                    : "Be the first person to share something!"}
               </p>
             </div>
           )}
