@@ -28,5 +28,6 @@ router.get("/:conversationId/messages", getMessages);
 router.post("/:conversationId/messages", sendMessage);
 
 //unread-count
-router.get("/unread-count", protect, getUnreadCount);
+router.get("/unread-count", getUnreadCount);
+
 export default router;
