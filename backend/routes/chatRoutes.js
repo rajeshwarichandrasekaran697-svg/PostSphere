@@ -7,6 +7,7 @@ import {
   getConversations,
   getMessages,
   sendMessage,
+  getUnreadCount,
 } from "../controllers/chatController.js";
 
 const router = express.Router();
@@ -26,4 +27,6 @@ router.get("/:conversationId/messages", getMessages);
 // Send message
 router.post("/:conversationId/messages", sendMessage);
 
+//unread-count
+router.get("/unread-count", protect, getUnreadCount);
 export default router;

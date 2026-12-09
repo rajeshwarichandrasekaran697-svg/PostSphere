@@ -86,6 +86,18 @@ export const getMessages = async (req, res) => {
       });
     }
 
+    // Mark received messages as read
+    await Message.updateMany(
+      {
+        conversationId,
+        senderId: { $ne: req.user.userId },
+        isRead: false,
+      },
+      {
+        $set: { isRead: true },
+      },
+    );
+
     const messages = await Message.find({ conversationId })
       .populate("senderId", "name profileImage")
       .sort({ createdAt: 1 });
@@ -140,6 +152,7 @@ export const sendMessage = async (req, res) => {
       "senderId",
       "name profileImage",
     );
+
     // Send real-time message to conversation participants
     const io = req.app.get("io");
 
@@ -149,6 +162,31 @@ export const sendMessage = async (req, res) => {
       success: true,
       message: "Message sent successfully",
       newMessage: populatedMessage,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+// 5. Get total unread messages count
+export const getUnreadCount = async (req, res) => {
+  try {
+    const conversationIds = await Conversation.find({
+      participants: req.user.userId,
+    }).distinct("_id");
+
+    const unreadCount = await Message.countDocuments({
+      conversationId: { $in: conversationIds },
+      senderId: { $ne: req.user.userId },
+      isRead: false,
+    });
+
+    res.status(200).json({
+      success: true,
+      unreadCount,
     });
   } catch (error) {
     res.status(500).json({
