@@ -13,6 +13,9 @@ import AdminLayout from "./components/AdminLayout";
 import AdminUsers from "./pages/AdminUsers";
 import AdminPosts from "./pages/AdminPosts";
 import Chat from "./pages/Chat";
+import ForgotPassword from "./pages/ForgotPassword";
+import VerifyResetOTP from "./pages/VerifyResetOTP";
+import ResetPassword from "./pages/ResetPassword";
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
 import { connectSocket, disconnectSocket } from "./services/socket";
@@ -33,6 +36,9 @@ function App() {
   return (
     <Routes>
       <Route path="/" element={<Login />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/ verify-reset-otp" element={<VerifyResetOTP />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/register" element={<Register />} />
       <Route path="/verify-otp" element={<VerifyOTP />} />
 

@@ -7,6 +7,9 @@ import {
   resendOTP,
   refreshToken,
   logout,
+  forgotPassword,
+  verifyResetOTP,
+  resetPassword,
 } from "../controllers/authController.js";
 
 const router = express.Router();
@@ -28,5 +31,14 @@ router.post("/refresh", refreshToken);
 
 // Logout
 router.post("/logout", logout);
+
+//Forgot-Password
+router.post("/forgot-password", forgotPassword);
+
+//Reset-Otp
+router.post("/verify-reset-otp", verifyResetOTP);
+
+//Reset-Password
+router.post("/reset-password", resetPassword);
 
 export default router;

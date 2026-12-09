@@ -1,0 +1,84 @@
+.reset-otp-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f5f3ff;
+  padding: 20px;
+}
+
+.reset-otp-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 35px;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+  text-align: center;
+}
+
+.reset-otp-card h1 {
+  color: #7c3aed;
+  margin-bottom: 25px;
+}
+
+.reset-otp-card h2 {
+  color: #222;
+  margin-bottom: 10px;
+}
+
+.reset-otp-card p {
+  color: #777;
+  font-size: 14px;
+  margin-bottom: 25px;
+}
+
+.reset-otp-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.reset-otp-card input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  box-sizing: border-box;
+  font-size: 18px;
+  text-align: center;
+  letter-spacing: 6px;
+  outline: none;
+}
+
+.reset-otp-card input:focus {
+  border-color: #7c3aed;
+}
+
+.reset-otp-card button {
+  width: 100%;
+  padding: 13px;
+  background: #7c3aed;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reset-otp-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.reset-otp-card > a {
+  display: inline-block;
+  margin-top: 22px;
+  color: #7c3aed;
+  text-decoration: none;
+}
+
+.reset-otp-error {
+  color: #dc2626 !important;
+  margin: 0 !important;
+}

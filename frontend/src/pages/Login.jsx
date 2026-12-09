@@ -82,6 +82,10 @@ function Login() {
             />
           </div>
 
+          <div className="forgot-password-link">
+            <Link to="/forgot-password">Forgot Password?</Link>
+          </div>
+
           {error && <p className="login-error">{error}</p>}
 
           <button className="login-button" type="submit" disabled={loading}>

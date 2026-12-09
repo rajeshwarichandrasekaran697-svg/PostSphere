@@ -189,6 +189,7 @@ export const verifyOTP = async (req, res) => {
     const otpRecord = await OTP.findOne({
       userId: user._id,
       verified: false,
+      purpose: "login",
     }).sort({ createdAt: -1 });
 
     if (!otpRecord) {
@@ -361,6 +362,7 @@ export const resendOTP = async (req, res) => {
       userId: user._id,
       hashedOTP,
       expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+      purpose: "login",
     });
 
     await sendEmail(
@@ -458,6 +460,254 @@ export const logout = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Logout failed",
+    });
+  }
+};
+
+// ========================================
+// 7. FORGOT PASSWORD
+// ========================================
+
+export const forgotPassword = async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({
+        success: false,
+        message: "Email is required",
+      });
+    }
+
+    const user = await User.findOne({
+      email: email.toLowerCase().trim(),
+    });
+
+    // Avoid revealing whether an account exists
+    if (!user) {
+      return res.status(200).json({
+        success: true,
+        message: "If the email is registered, a reset OTP will be sent.",
+      });
+    }
+
+    await OTP.deleteMany({
+      userId: user._id,
+      purpose: "reset-password",
+    });
+
+    const otp = generateOTP();
+    const hashedOTP = hashOTP(otp);
+
+    await OTP.create({
+      userId: user._id,
+      hashedOTP,
+      expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+      purpose: "reset-password",
+    });
+
+    await sendEmail(
+      "rajeshwarichandrasekaran697@gmail.com",
+      "PostSphere - Password Reset OTP",
+      otpEmailTemplate(otp),
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "If the email is registered, a reset OTP will be sent.",
+    });
+  } catch (error) {
+    console.error("Forgot Password Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to process password reset",
+    });
+  }
+};
+
+// ========================================
+// 8. VERIFY RESET OTP
+// ========================================
+
+export const verifyResetOTP = async (req, res) => {
+  try {
+    const { email, otp } = req.body;
+
+    if (!email || !otp) {
+      return res.status(400).json({
+        success: false,
+        message: "Email and OTP are required",
+      });
+    }
+
+    if (!/^\d{6}$/.test(String(otp))) {
+      return res.status(400).json({
+        success: false,
+        message: "Enter a valid 6-digit OTP",
+      });
+    }
+
+    const user = await User.findOne({
+      email: email.toLowerCase().trim(),
+    });
+
+    if (!user) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid or expired OTP",
+      });
+    }
+
+    const otpRecord = await OTP.findOne({
+      userId: user._id,
+      purpose: "reset-password",
+    }).sort({ createdAt: -1 });
+
+    if (!otpRecord) {
+      return res.status(400).json({
+        success: false,
+        message: "OTP not found or expired",
+      });
+    }
+
+    if (otpRecord.expiresAt.getTime() < Date.now()) {
+      await OTP.deleteMany({
+        userId: user._id,
+        purpose: "reset-password",
+      });
+
+      return res.status(400).json({
+        success: false,
+        message: "OTP expired. Request a new OTP.",
+      });
+    }
+
+    if (otpRecord.attempts >= 5) {
+      await OTP.deleteMany({
+        userId: user._id,
+        purpose: "reset-password",
+      });
+
+      return res.status(429).json({
+        success: false,
+        message: "Too many incorrect attempts. Request a new OTP.",
+      });
+    }
+
+    const submittedHash = hashOTP(String(otp));
+
+    const submittedBuffer = Buffer.from(submittedHash, "hex");
+    const storedBuffer = Buffer.from(otpRecord.hashedOTP, "hex");
+
+    const isMatch =
+      submittedBuffer.length === storedBuffer.length &&
+      submittedBuffer.length > 0 &&
+      crypto.timingSafeEqual(submittedBuffer, storedBuffer);
+
+    if (!isMatch) {
+      otpRecord.attempts += 1;
+      await otpRecord.save();
+
+      return res.status(400).json({
+        success: false,
+        message: `Incorrect OTP. ${5 - otpRecord.attempts} attempts remaining.`,
+      });
+    }
+
+    // OTP verified - mark it as verified
+    otpRecord.verified = true;
+    await otpRecord.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "OTP verified successfully",
+    });
+  } catch (error) {
+    console.error("Verify Reset OTP Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "OTP verification failed",
+    });
+  }
+};
+
+// ========================================
+// 9. RESET PASSWORD
+// ========================================
+
+export const resetPassword = async (req, res) => {
+  try {
+    const { email, newPassword, confirmPassword } = req.body;
+
+    if (!email || !newPassword || !confirmPassword) {
+      return res.status(400).json({
+        success: false,
+        message: "All fields are required",
+      });
+    }
+
+    if (newPassword.length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be at least 8 characters",
+      });
+    }
+
+    if (newPassword !== confirmPassword) {
+      return res.status(400).json({
+        success: false,
+        message: "Passwords do not match",
+      });
+    }
+
+    const user = await User.findOne({
+      email: email.toLowerCase().trim(),
+    });
+
+    if (!user) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid password reset request",
+      });
+    }
+
+    const verifiedOTP = await OTP.findOne({
+      userId: user._id,
+      purpose: "reset-password",
+      verified: true,
+      expiresAt: { $gt: new Date() },
+    }).sort({ createdAt: -1 });
+
+    if (!verifiedOTP) {
+      return res.status(400).json({
+        success: false,
+        message: "Please verify your OTP first",
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 12);
+
+    user.password = hashedPassword;
+    await user.save();
+
+    // Prevent reuse of the verified OTP
+    await OTP.deleteMany({
+      userId: user._id,
+      purpose: "reset-password",
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Password reset successful. Please login again.",
+    });
+  } catch (error) {
+    console.error("Reset Password Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to reset password",
     });
   }
 };

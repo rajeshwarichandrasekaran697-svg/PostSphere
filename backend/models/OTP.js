@@ -27,6 +27,12 @@ const otpSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+
+    purpose: {
+      type: String,
+      enum: ["login", "reset-password"],
+      default: "login",
+    },
   },
   {
     timestamps: true,
