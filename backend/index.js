@@ -47,7 +47,7 @@ io.use((socket, next) => {
 
 io.on("connection", (socket) => {
   console.log("Authenticated user connected:", socket.userId);
-
+  socket.join(socket.userId.toString());
   socket.on("joinConversation", async (conversationId) => {
     try {
       const conversation = await Conversation.findOne({

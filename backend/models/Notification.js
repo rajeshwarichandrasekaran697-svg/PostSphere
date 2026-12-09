@@ -17,12 +17,12 @@ const notificationSchema = new mongoose.Schema(
     postId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Post",
-      required: true,
+      default: null,
     },
 
     type: {
       type: String,
-      enum: ["POST_CREATED", "LIKE", "COMMENT"],
+      enum: ["POST_CREATED", "LIKE", "COMMENT", "FOLLOW"],
       default: "POST_CREATED",
     },
 
