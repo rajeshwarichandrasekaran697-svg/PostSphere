@@ -1,8 +1,24 @@
+import { useEffect, useState } from "react";
+import API from "../services/api";
 import { useNavigate } from "react-router-dom";
 import "./SideBar.css";
 
 function Sidebar({ onCreatePost, onLogout }) {
   const navigate = useNavigate();
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    const fetchUnreadCount = async () => {
+      try {
+        const res = await API.get("/chat/unread-count");
+        setUnreadCount(res.data.unreadCount);
+      } catch (error) {
+        console.log("Unread count error:", error);
+      }
+    };
+
+    fetchUnreadCount();
+  }, []);
 
   return (
     <aside className="instagram-sidebar">
@@ -21,8 +37,11 @@ function Sidebar({ onCreatePost, onLogout }) {
           <span>🔖</span> Saved Posts
         </button>
 
-        <button onClick={() => navigate("/chat")}>
+        <button onClick={() => navigate("/chat")} className="chat-menu-btn">
           <span>💬</span> Chat
+          {unreadCount > 0 && (
+            <span className="unread-badge">{unreadCount}</span>
+          )}
         </button>
 
         <button onClick={() => navigate("/profile")}>
