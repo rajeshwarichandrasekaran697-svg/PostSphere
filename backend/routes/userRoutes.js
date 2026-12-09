@@ -4,6 +4,7 @@ import {
   getAllUsers,
   getUserPosts,
   updateMyProfile,
+  getChatUsers,
 } from "../controllers/userController.js";
 
 import authMiddleware from "../middleware/authMiddleware.js";
@@ -29,5 +30,7 @@ router.get("/", authMiddleware, adminMiddleware, getAllUsers);
 
 // Admin can view a particular user's posts
 router.get("/:id/posts", authMiddleware, adminMiddleware, getUserPosts);
+
+router.get("/chat-users", authMiddleware, getChatUsers);
 
 export default router;

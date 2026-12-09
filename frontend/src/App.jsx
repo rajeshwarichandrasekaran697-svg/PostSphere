@@ -12,7 +12,24 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import AdminLayout from "./components/AdminLayout";
 import AdminUsers from "./pages/AdminUsers";
 import AdminPosts from "./pages/AdminPosts";
+import Chat from "./pages/Chat";
+import { useEffect } from "react";
+import { useSelector } from "react-redux";
+import { connectSocket, disconnectSocket } from "./services/socket";
 function App() {
+  const { accessToken, isLoggedIn } = useSelector((state) => state.auth);
+
+  useEffect(() => {
+    if (isLoggedIn && accessToken) {
+      connectSocket(accessToken);
+    } else {
+      disconnectSocket();
+    }
+
+    return () => {
+      disconnectSocket();
+    };
+  }, [isLoggedIn, accessToken]);
   return (
     <Routes>
       <Route path="/" element={<Login />} />
@@ -42,6 +59,15 @@ function App() {
         element={
           <ProtectedRoute allowedRole="user">
             <SavedPosts />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/chat"
+        element={
+          <ProtectedRoute allowedRole="user">
+            <Chat />
           </ProtectedRoute>
         }
       />

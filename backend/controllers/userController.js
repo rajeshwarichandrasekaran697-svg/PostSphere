@@ -1,6 +1,26 @@
 import User from "../models/User.js";
 import Post from "../models/Post.js";
 import uploadToCloudinary from "../utils/uploadToCloudinary.js";
+
+export const getChatUsers = async (req, res) => {
+  try {
+    const users = await User.find({
+      _id: { $ne: req.user.userId },
+      role: "user",
+    }).select("name profileImage");
+
+    res.status(200).json({
+      success: true,
+      users,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
 export const getAllUsers = async (req, res) => {
   try {
     // Pagination

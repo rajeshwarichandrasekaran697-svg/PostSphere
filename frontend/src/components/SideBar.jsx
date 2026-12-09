@@ -21,6 +21,10 @@ function Sidebar({ onCreatePost, onLogout }) {
           <span>🔖</span> Saved Posts
         </button>
 
+        <button onClick={() => navigate("/chat")}>
+          <span>💬</span> Chat
+        </button>
+
         <button onClick={() => navigate("/profile")}>
           <span>◉</span> Profile
         </button>
