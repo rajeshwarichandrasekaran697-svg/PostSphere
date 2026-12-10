@@ -17,6 +17,7 @@ import chatRoutes from "./routes/chatRoutes.js";
 import jwt from "jsonwebtoken";
 import Conversation from "./models/Conversation.js";
 const app = express();
+app.set("trust proxy", 1);
 const httpServer = createServer(app);
 
 const io = new Server(httpServer, {
