@@ -109,20 +109,22 @@
 
 .unread-badge {
   position: absolute;
-  top: -6px;
-  right: -8px;
-  min-width: 14px;
-  height: 14px;
-  padding: 0 3px;
+  top: -5px;
+  right: -6px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
   border-radius: 50%;
-  background-color: #ff3040;
-  color: white;
+  background: #ff3040;
+  color: #fff;
   font-size: 9px;
-  font-weight: 500;
+  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
   line-height: 1;
+  border: 2px solid #fff;
+  box-sizing: content-box;
 }
 
 @media (max-width: 380px) {
