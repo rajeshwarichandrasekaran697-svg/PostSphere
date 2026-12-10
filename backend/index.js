@@ -99,6 +99,7 @@ io.on("connection", (socket) => {
       console.log("Stop typing error:", error);
     }
   });
+  console.log("Typing event received:", socket.userId);
 
   socket.on("disconnect", () => {
     console.log("User disconnected:", socket.userId);
