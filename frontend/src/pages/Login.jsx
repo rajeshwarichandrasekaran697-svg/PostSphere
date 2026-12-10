@@ -20,8 +20,20 @@ function Login() {
     e.preventDefault();
     setLocalError("");
 
-    if (!email.trim() || !password) {
-      setLocalError("Email and password are required");
+    const normalizedEmail = email.trim();
+
+    if (!normalizedEmail) {
+      setLocalError("Email is required");
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setLocalError("Enter a valid email address");
+      return;
+    }
+
+    if (!password) {
+      setLocalError("Password is required");
       return;
     }
 
@@ -31,12 +43,12 @@ function Login() {
       dispatch(setError(null));
 
       const response = await API.post("/auth/login", {
-        email: email.trim(),
+        email: normalizedEmail,
         password,
       });
 
       navigate("/verify-otp", {
-        state: { email: email.trim(), userId: response.data.userId },
+        state: { email: normalizedEmail, userId: response.data.userId },
       });
     } catch (err) {
       console.log("LOGIN ERROR:", err);
@@ -61,11 +73,13 @@ function Login() {
 
         <p className="login-subtitle">Login to connect with your community</p>
 
-        <form className="login-form" onSubmit={handleSubmit}>
+        <form className="login-form" onSubmit={handleSubmit} noValidate>
           <div>
             <label>Email Address</label>
             <input
               type="email"
+              name="email"
+              required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your email"
@@ -76,6 +90,8 @@ function Login() {
             <label>Password</label>
             <input
               type="password"
+              name="password"
+              required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"

@@ -66,6 +66,40 @@ io.on("connection", (socket) => {
     }
   });
 
+  socket.on("typing", async (conversationId) => {
+    try {
+      const conversation = await Conversation.findOne({
+        _id: conversationId,
+        participants: socket.userId,
+      });
+
+      if (!conversation) return;
+
+      socket.to(conversationId).emit("userTyping", {
+        userId: socket.userId,
+      });
+    } catch (error) {
+      console.log("Typing event error:", error);
+    }
+  });
+
+  socket.on("stopTyping", async (conversationId) => {
+    try {
+      const conversation = await Conversation.findOne({
+        _id: conversationId,
+        participants: socket.userId,
+      });
+
+      if (!conversation) return;
+
+      socket.to(conversationId).emit("userStoppedTyping", {
+        userId: socket.userId,
+      });
+    } catch (error) {
+      console.log("Stop typing error:", error);
+    }
+  });
+
   socket.on("disconnect", () => {
     console.log("User disconnected:", socket.userId);
   });

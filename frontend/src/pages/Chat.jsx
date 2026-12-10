@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
+import { connectSocket, getSocket } from "../services/socket";
+import TypingIndicator from "../components/TypingIndicator";
 import { useSelector } from "react-redux";
 import API from "../services/api";
-import { connectSocket } from "../services/socket";
 import "./Chat.css";
 
 function Chat() {
@@ -15,7 +16,9 @@ function Chat() {
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(false);
-
+  const [typingUser, setTypingUser] = useState(null);
+  const typingTimeoutRef = useRef(null);
+  const isTypingRef = useRef(false);
   // Load users and conversations
   useEffect(() => {
     const fetchData = async () => {
@@ -62,13 +65,28 @@ function Chat() {
     };
 
     socket.on("newMessage", handleNewMessage);
+    const handleUserTyping = ({ userId }) => {
+      if (userId !== currentUserId) {
+        setTypingUser(userId);
+      }
+    };
 
+    const handleUserStoppedTyping = ({ userId }) => {
+      if (userId !== currentUserId) {
+        setTypingUser(null);
+      }
+    };
+
+    socket.on("userTyping", handleUserTyping);
+    socket.on("userStoppedTyping", handleUserStoppedTyping);
     if (selectedConversation) {
       socket.emit("joinConversation", selectedConversation._id);
     }
 
     return () => {
       socket.off("newMessage", handleNewMessage);
+      socket.off("userTyping", handleUserTyping);
+      socket.off("userStoppedTyping", handleUserStoppedTyping);
     };
   }, [accessToken, selectedConversation]);
 
@@ -96,11 +114,48 @@ function Chat() {
     }
   };
 
+  const handleTextChange = (e) => {
+    const value = e.target.value;
+    setText(value);
+
+    const socket = getSocket();
+
+    if (!selectedConversation || !socket) return;
+
+    if (value.trim() && !isTypingRef.current) {
+      socket.emit("typing", selectedConversation._id);
+      isTypingRef.current = true;
+    }
+
+    clearTimeout(typingTimeoutRef.current);
+
+    if (value.trim()) {
+      typingTimeoutRef.current = setTimeout(() => {
+        socket.emit("stopTyping", selectedConversation._id);
+        isTypingRef.current = false;
+      }, 1200);
+    } else {
+      socket.emit("stopTyping", selectedConversation._id);
+      isTypingRef.current = false;
+    }
+  };
+
   // Send message
   const sendMessage = async (e) => {
     e.preventDefault();
 
     if (!text.trim() || !selectedConversation) return;
+
+    const socket = getSocket();
+
+    clearTimeout(typingTimeoutRef.current);
+
+    if (isTypingRef.current && socket) {
+      socket.emit("stopTyping", selectedConversation._id);
+      isTypingRef.current = false;
+    }
+
+    setTypingUser(null);
 
     try {
       const response = await API.post(
@@ -214,15 +269,19 @@ function Chat() {
                 })
               )}
             </div>
+            {typingUser && (
+              <TypingIndicator
+                names={[getOtherUser(selectedConversation)?.name || "User"]}
+              />
+            )}
 
             <form className="chat-input" onSubmit={sendMessage}>
               <input
                 type="text"
                 value={text}
-                onChange={(e) => setText(e.target.value)}
+                onChange={handleTextChange}
                 placeholder="Type a message..."
               />
-
               <button type="submit" disabled={!text.trim()}>
                 Send
               </button>
