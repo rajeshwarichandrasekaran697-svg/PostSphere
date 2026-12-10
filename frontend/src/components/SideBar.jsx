@@ -38,10 +38,15 @@ function Sidebar({ onCreatePost, onLogout }) {
         </button>
 
         <button onClick={() => navigate("/chat")} className="chat-menu-btn">
-          <span>💬</span> Chat
-          {unreadCount > 0 && (
-            <span className="unread-badge">{unreadCount}</span>
-          )}
+          <span className="chat-icon-wrapper">
+            💬
+            {unreadCount > 0 && (
+              <span className="unread-badge">
+                {unreadCount > 99 ? "99+" : unreadCount}
+              </span>
+            )}
+          </span>
+          Chat
         </button>
 
         <button onClick={() => navigate("/profile")}>
