@@ -107,28 +107,46 @@
   position: relative;
 }
 
-.unread-badge {
+.chat-icon-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  flex-shrink: 0;
+}
+
+.sidebar-menu button .unread-badge {
   position: absolute;
   top: -5px;
   right: -6px;
+  width: auto;
   min-width: 15px;
   height: 15px;
-  padding: 0 4px;
+  padding: 0 3px;
   border-radius: 50%;
   background: #ff3040;
-  color: #fff;
+  color: white;
   font-size: 9px;
   font-weight: 700;
+  text-align: center;
   display: flex;
   align-items: center;
   justify-content: center;
   line-height: 1;
-  border: 2px solid #fff;
-  box-sizing: content-box;
+  border: 2px solid white;
+  box-sizing: border-box;
+  z-index: 2;
 }
 
 @media (max-width: 380px) {
   .sidebar-menu button span {
     font-size: 22px;
+  }
+}
+
+@media (max-width: 768px) {
+  .chat-icon-wrapper {
+    width: auto;
   }
 }
