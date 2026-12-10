@@ -1,4 +1,4 @@
-export const API_BASE_URL = "https://localhost:3002/api";
+export const API_BASE_URL = "https://postsphere-jeze.onrender.com/api";
 
 export const USER_ROUTES = {
   LOGIN: "/auth/login",
